@@ -12,8 +12,10 @@ from ok import TaskDisabledException
 
 try:
     from . import claim_popup_patch  # noqa: F401
+    from .farm_seed_task import FarmSeedTask
 except ImportError:
     import claim_popup_patch  # noqa: F401
+    from farm_seed_task import FarmSeedTask
 
 from src.core.base_game_task import BaseGameTask
 from src.tasks.onetime.daily_task import DailyTask
@@ -24,6 +26,7 @@ from cloud.window_route import RunRouteTask
 
 STEPS = (
     ("一键日常", DailyTask),
+    ("补充耕作小屋种子", FarmSeedTask),
     ("磨坊生产", HomeMillTask),
     ("一键家园订单", HomeOrderTask),
     ("运行巡游", RunPatrolTask),
