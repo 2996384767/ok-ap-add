@@ -27,7 +27,7 @@ class FarmSeedTask(BaseGameTask):
             "一键添加Y": 0.920,
             "每步等待(秒)": 1.5,
             "补充次数": 2,
-            "最低置信度": 0.9,
+            "最低置信度": 0.6,
         })
         self.config_description.update({
             "耕作小屋X": "OCR 找不到「耕作小屋」时的兜底横向比例",
@@ -38,7 +38,7 @@ class FarmSeedTask(BaseGameTask):
             "一键添加Y": "OCR 找不到「一键添加」时的兜底纵向比例",
             "每步等待(秒)": "每次点击/切页后的等待时间",
             "补充次数": "点几次「一键添加」",
-            "最低置信度": "页面 OCR 关键词命中率达到该值才继续，默认 0.9",
+            "最低置信度": "页面 OCR 关键词命中率达到该值才继续，默认 0.6",
         })
 
     def _num(self, key, default):
@@ -50,26 +50,32 @@ class FarmSeedTask(BaseGameTask):
     def _wait(self):
         self.sleep(self._num("每步等待(秒)", 1.5))
 
-    def _ocr_names(self):
+    def _ocr_data(self):
+        """OCR the game content only; drop window borders (white margins)."""
         frame = self.next_frame()
         if frame is None:
-            return [], None
-        boxes = self.ocr(frame=frame)
+            return [], [], 0, 0
+        height, width = frame.shape[:2]
+        mx = max(1, int(width * 0.01))
+        my = max(1, int(height * 0.01))
+        crop = frame[my:height - my, mx:width - mx]
+        boxes = self.ocr(frame=crop)
         names = [str(getattr(box, "name", "") or "") for box in boxes]
-        return boxes, names
+        return boxes, names, mx, my
 
     def _confidence(self, keywords):
-        _, names = self._ocr_names()
+        _, names, _, _ = self._ocr_data()
         if not names:
             return 0.0
         hits = sum(1 for keyword in keywords if any(keyword in name for name in names))
         return hits / len(keywords)
 
     def _click_text(self, word, fallback_x, fallback_y):
-        boxes, names = self._ocr_names()
+        boxes, names, offset_x, offset_y = self._ocr_data()
         for box, name in zip(boxes, names):
             if word in name:
-                self.click_box(box, after_sleep=0.6)
+                x, y = box.center()
+                self.click(int(x + offset_x), int(y + offset_y), after_sleep=0.6)
                 self.log_info(f"OCR 点击：{word}")
                 return True
         self.click(int(round(fallback_x * 1920)), int(round(fallback_y * 1080)), after_sleep=0.6)
@@ -80,7 +86,7 @@ class FarmSeedTask(BaseGameTask):
         self._wait()
         confidence = self._confidence(keywords)
         self.log_info(f"{label} 页面置信度 {confidence:.0%}")
-        if confidence < self._num("最低置信度", 0.9):
+        if confidence < self._num("最低置信度", 0.6):
             self.log_error(f"{label} 页面置信度不足，停止以避免误操作")
             return False
         return True
@@ -142,4 +148,5 @@ class FarmSeedTask(BaseGameTask):
         self.send_key("esc", after_sleep=0.6)
         self.send_key("esc", after_sleep=0.6)
         self.log_info("补充耕作小屋种子完成")
+
 
