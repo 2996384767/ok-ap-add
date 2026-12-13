@@ -3,6 +3,9 @@
 Runs the existing one-time tasks sequentially inside the same ok-ap process:
 daily -> patrol -> route -> mill -> home order. No child process, no cleanup
 step, so it is safe to start from ok-ap's own scheduler.
+
+Also dismisses the weekly-exp-cap popup that otherwise blocks map and claim
+detection ("已达本周游记经验值上限").
 """
 
 from ok import TaskDisabledException
@@ -22,6 +25,8 @@ STEPS = (
     ("一键家园订单", HomeOrderTask),
 )
 
+CONFIRM_LABELS = ("确认", "確定", "确定", "OK")
+
 
 class DailyChainTask(BaseGameTask):
     def __init__(self, *args, **kwargs):
@@ -31,16 +36,51 @@ class DailyChainTask(BaseGameTask):
         self.support_schedule_task = True
         self.default_config.update({name: True for name, _ in STEPS})
         self.default_config.setdefault("步骤间等待(秒)", 2)
+        self.default_config.setdefault("关闭经验上限弹窗", True)
         self.config_description.update({name: "执行该步骤" for name, _ in STEPS})
         self.config_description.setdefault("步骤间等待(秒)", "每步结束后等待的秒数")
+        self.config_description.setdefault("关闭经验上限弹窗", "每步开始前识别并关闭“本周游记经验值上限”提示")
+
+    def _dismiss_exp_cap_popup(self):
+        """Detect and close the weekly-exp-cap popup; returns True when closed."""
+        if not self.config.get("关闭经验上限弹窗", True):
+            return False
+        try:
+            frame = self.next_frame()
+            if frame is None:
+                return False
+            boxes = self.ocr(frame=frame)
+        except Exception as exc:
+            self.log_warning(f"弹窗检测失败：{exc}")
+            return False
+        names = [str(getattr(box, "name", "") or "") for box in boxes]
+        if not any("经验值上限" in name for name in names):
+            return False
+        confirm = None
+        for box, name in zip(boxes, names):
+            if name.strip() in CONFIRM_LABELS:
+                confirm = box
+                break
+        try:
+            if confirm is not None:
+                self.click_box(confirm, after_sleep=0.5)
+            else:
+                self.send_key("enter", after_sleep=0.5)
+            self.log_info("已关闭“本周游记经验值上限”提示")
+            return True
+        except Exception as exc:
+            self.log_warning(f"关闭弹窗失败：{exc}")
+            return False
 
     def run(self):
+        self._dismiss_exp_cap_popup()
         total = len(STEPS)
         for position, (name, cls) in enumerate(STEPS, 1):
             self.executor.check_enabled()
             if not self.config.get(name, True):
                 self.log_info(f"跳过：{name}")
                 continue
+            self._dismiss_exp_cap_popup()
             task = self.get_task_by_class(cls)
             if task is None:
                 self.log_warning(f"找不到任务：{name}")
