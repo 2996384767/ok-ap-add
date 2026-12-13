@@ -1,9 +1,10 @@
-﻿"""Refill the farming-hut seed warehouse (补充耕作小屋种子).
+"""Refill the farming-hut seed warehouse (补充耕作小屋种子).
 
 Navigation uses ok-ap's own home page detection, then clicks buttons by OCR
-text (with the configured fractions as a fallback). Each page change is
-verified by OCR confidence before any further click, so a wrong click stops
-the task instead of cascading.
+text (with permille coordinates as a fallback). Coordinates are integers in
+permille so the ok-ap number box steps by exactly 0.001.
+
+Every page change is verified by OCR confidence before any further click.
 """
 
 from src.core.base_game_task import BaseGameTask
@@ -19,26 +20,35 @@ class FarmSeedTask(BaseGameTask):
         self.name = "补充耕作小屋种子"
         self.description = "进家园 → 耕作小屋 → 种子管理 → 一键添加，补充种子仓库"
         self.default_config.update({
-            "耕作小屋X": 0.637,
-            "耕作小屋Y": 0.912,
-            "种子管理X": 0.814,
-            "种子管理Y": 0.86,
-            "一键添加X": 0.894,
-            "一键添加Y": 0.920,
+            "耕作小屋X‰": 637,
+            "耕作小屋Y‰": 810,
+            "种子管理X‰": 910,
+            "种子管理Y‰": 860,
+            "一键添加X‰": 894,
+            "一键添加Y‰": 920,
             "每步等待(秒)": 1.5,
             "补充次数": 2,
             "最低置信度": 0.6,
         })
+        coord_description = "千分比，1 步 = 0.001（例如 637 = 0.637）"
         self.config_description.update({
-            "耕作小屋X": "OCR 找不到「耕作小屋」时的兜底横向比例",
-            "耕作小屋Y": "OCR 找不到「耕作小屋」时的兜底纵向比例",
-            "种子管理X": "OCR 找不到「种子管理」时的兜底横向比例",
-            "种子管理Y": "OCR 找不到「种子管理」时的兜底纵向比例",
-            "一键添加X": "OCR 找不到「一键添加」时的兜底横向比例",
-            "一键添加Y": "OCR 找不到「一键添加」时的兜底纵向比例",
+            "耕作小屋X‰": "「耕作小屋」兜底横向坐标；" + coord_description,
+            "耕作小屋Y‰": "「耕作小屋」兜底纵向坐标；" + coord_description,
+            "种子管理X‰": "「种子管理」兜底横向坐标；" + coord_description,
+            "种子管理Y‰": "「种子管理」兜底纵向坐标；" + coord_description,
+            "一键添加X‰": "「一键添加」兜底横向坐标；" + coord_description,
+            "一键添加Y‰": "「一键添加」兜底纵向坐标；" + coord_description,
             "每步等待(秒)": "每次点击/切页后的等待时间",
             "补充次数": "点几次「一键添加」",
             "最低置信度": "页面 OCR 关键词命中率达到该值才继续，默认 0.6",
+        })
+        self.config_type.update({
+            "耕作小屋X‰": {"min": 0, "max": 1000, "step": 1},
+            "耕作小屋Y‰": {"min": 0, "max": 1000, "step": 1},
+            "种子管理X‰": {"min": 0, "max": 1000, "step": 1},
+            "种子管理Y‰": {"min": 0, "max": 1000, "step": 1},
+            "一键添加X‰": {"min": 0, "max": 1000, "step": 1},
+            "一键添加Y‰": {"min": 0, "max": 1000, "step": 1},
         })
 
     def _num(self, key, default):
@@ -46,6 +56,12 @@ class FarmSeedTask(BaseGameTask):
             return float(self.config.get(key, default))
         except (TypeError, ValueError):
             return default
+
+    def _permille(self, key, default):
+        try:
+            return float(self.config.get(key, default)) / 1000.0
+        except (TypeError, ValueError):
+            return default / 1000.0
 
     def _wait(self):
         self.sleep(self._num("每步等待(秒)", 1.5))
@@ -131,23 +147,20 @@ class FarmSeedTask(BaseGameTask):
             self.log_error("未能进入家园中枢，停止")
             return
 
-        self._click_text("耕作小屋", self._num("耕作小屋X", 0.637), self._num("耕作小屋Y", 0.912))
+        self._click_text("耕作小屋", self._permille("耕作小屋X‰", 637), self._permille("耕作小屋Y‰", 810))
         if not self._check_page(FARM_KEYWORDS, "耕作小屋"):
             return
 
-        self._click_text("种子管理", self._num("种子管理X", 0.814), self._num("种子管理Y", 0.86))
+        self._click_text("种子管理", self._permille("种子管理X‰", 910), self._permille("种子管理Y‰", 860))
         if not self._check_page(SEED_KEYWORDS, "种子仓库"):
             return
 
         rounds = max(1, int(self._num("补充次数", 2)))
         for index in range(rounds):
-            self._click_text("一键添加", self._num("一键添加X", 0.894), self._num("一键添加Y", 0.920))
+            self._click_text("一键添加", self._permille("一键添加X‰", 894), self._permille("一键添加Y‰", 920))
             self._wait()
             self.log_info(f"一键添加 {index + 1}/{rounds}")
 
         self.send_key("esc", after_sleep=0.6)
         self.send_key("esc", after_sleep=0.6)
         self.log_info("补充耕作小屋种子完成")
-
-
-
