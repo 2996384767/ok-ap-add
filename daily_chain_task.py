@@ -77,8 +77,31 @@ class DailyChainTask(BaseGameTask):
             self.log_warning(f"关闭弹窗失败：{exc}")
             return False
 
+    def _ensure_hud(self, attempts=4):
+        """Press Esc up to 4 times until the world HUD is visible again."""
+        for _ in range(attempts):
+            try:
+                frame = self.next_frame()
+                if frame is not None and self._map_hud(frame):
+                    return True
+            except Exception:
+                pass
+            try:
+                self.send_key("esc", after_sleep=0.5)
+            except Exception:
+                return False
+        try:
+            frame = self.next_frame()
+            ok = bool(frame is not None and self._map_hud(frame))
+        except Exception:
+            ok = False
+        if not ok:
+            self.log_warning("已按 Esc 4 次，仍未确认回到大世界 HUD")
+        return ok
+
     def run(self):
         self._dismiss_exp_cap_popup()
+        self._ensure_hud()
         total = len(STEPS)
         for position, (name, cls) in enumerate(STEPS, 1):
             self.executor.check_enabled()
@@ -86,6 +109,7 @@ class DailyChainTask(BaseGameTask):
                 self.log_info(f"跳过：{name}")
                 continue
             self._dismiss_exp_cap_popup()
+            self._ensure_hud()
             task = self.get_task_by_class(cls)
             if task is None:
                 self.log_warning(f"找不到任务：{name}")

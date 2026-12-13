@@ -49,6 +49,21 @@ def _patched(self):
         return False
 
 
+_ORIGINAL_LOOP = ClaimDailyTask.loop
+
+
+def _patched_loop(self, time_out=10.0, *args, **kwargs):
+    """Give long waits in the claim task more room for popups to clear."""
+    try:
+        value = float(time_out)
+        if value >= 30:
+            time_out = min(300.0, value * 2)
+    except (TypeError, ValueError):
+        pass
+    return _ORIGINAL_LOOP(self, time_out, *args, **kwargs)
+
+
 if not getattr(ClaimDailyTask, "_okap_popup_patched", False):
     ClaimDailyTask.handle_claim_popup = _patched
+    ClaimDailyTask.loop = _patched_loop
     ClaimDailyTask._okap_popup_patched = True
