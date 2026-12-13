@@ -10,6 +10,11 @@ detection ("已达本周游记经验值上限").
 
 from ok import TaskDisabledException
 
+try:
+    from . import claim_popup_patch  # noqa: F401
+except ImportError:
+    import claim_popup_patch  # noqa: F401
+
 from src.core.base_game_task import BaseGameTask
 from src.tasks.onetime.daily_task import DailyTask
 from src.tasks.onetime.home_mill_task import HomeMillTask
