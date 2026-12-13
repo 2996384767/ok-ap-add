@@ -1,4 +1,4 @@
-﻿"""Refill the farming-hut seed warehouse (补充耕作小屋种子).
+"""Refill the farming-hut seed warehouse (补充耕作小屋种子).
 
 Navigation uses ok-ap's own home page detection, then clicks buttons by OCR
 text (with permille coordinates as a fallback). Coordinates are integers in
@@ -138,9 +138,9 @@ class FarmSeedTask(BaseGameTask):
         if not self.ui_ensure(page_main):
             self.log_error("未能回到主界面，停止")
             return
-        self.send_key("h", after_sleep=1.2)
-        self._clear_leave_home()
-        if not self.ui_ensure(page_home, time_out=15):
+        # Enter the home hub through the ESC menu path (page_home's own
+        # navigation), not by pressing H.
+        if not self.ui_ensure(page_home, time_out=30):
             self._clear_leave_home()
             self.ui_ensure(page_home, time_out=15)
         if not self.ui_ensure(page_home, time_out=5):
