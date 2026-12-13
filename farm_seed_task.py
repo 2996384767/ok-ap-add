@@ -1,4 +1,4 @@
-"""Refill the farming-hut seed warehouse (补充耕作小屋种子).
+﻿"""Refill the farming-hut seed warehouse (补充耕作小屋种子).
 
 Navigation uses ok-ap's own home page detection, then clicks buttons by OCR
 text (with permille coordinates as a fallback). Coordinates are integers in
@@ -29,6 +29,7 @@ class FarmSeedTask(BaseGameTask):
             "每步等待(秒)": 1.5,
             "补充次数": 2,
             "最低置信度": 0.6,
+            "种子仓库最低置信度": 0.33,
         })
         coord_description = "千分比，1 步 = 0.001（例如 637 = 0.637）"
         self.config_description.update({
@@ -41,6 +42,7 @@ class FarmSeedTask(BaseGameTask):
             "每步等待(秒)": "每次点击/切页后的等待时间",
             "补充次数": "点几次「一键添加」",
             "最低置信度": "页面 OCR 关键词命中率达到该值才继续，默认 0.6",
+            "种子仓库最低置信度": "种子仓库进入门槛，默认 0.33（命中一个关键词即可）",
         })
         self.config_type.update({
             "耕作小屋X‰": {"min": 0, "max": 1000, "step": 1},
@@ -98,11 +100,12 @@ class FarmSeedTask(BaseGameTask):
         self.log_warning(f"OCR 未找到「{word}」，改用兜底坐标 {fallback_x:.3f},{fallback_y:.3f}")
         return False
 
-    def _check_page(self, keywords, label):
+    def _check_page(self, keywords, label, threshold_key="最低置信度"):
         self._wait()
         confidence = self._confidence(keywords)
         self.log_info(f"{label} 页面置信度 {confidence:.0%}")
-        if confidence < self._num("最低置信度", 0.6):
+        threshold = self._num(threshold_key, 0.6 if threshold_key == "最低置信度" else 0.33)
+        if confidence < threshold:
             self.log_error(f"{label} 页面置信度不足，停止以避免误操作")
             return False
         return True
@@ -152,7 +155,7 @@ class FarmSeedTask(BaseGameTask):
             return
 
         self._click_text("种子管理", self._permille("种子管理X‰", 814), self._permille("种子管理Y‰", 897))
-        if not self._check_page(SEED_KEYWORDS, "种子仓库"):
+        if not self._check_page(SEED_KEYWORDS, "种子仓库", "种子仓库最低置信度"):
             return
 
         rounds = max(1, int(self._num("补充次数", 2)))
@@ -164,4 +167,5 @@ class FarmSeedTask(BaseGameTask):
         self.send_key("esc", after_sleep=0.6)
         self.send_key("esc", after_sleep=0.6)
         self.log_info("补充耕作小屋种子完成")
+
 
