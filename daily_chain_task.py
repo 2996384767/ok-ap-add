@@ -26,8 +26,8 @@ STEPS = (
     ("一键日常", DailyTask),
     ("磨坊生产", HomeMillTask),
     ("一键家园订单", HomeOrderTask),
-    ("运行路线", RunRouteTask),
     ("运行巡游", RunPatrolTask),
+    ("运行路线", RunRouteTask),
 )
 
 CONFIRM_LABELS = ("确认", "確定", "确定", "OK")

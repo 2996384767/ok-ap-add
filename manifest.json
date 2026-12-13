@@ -1,7 +1,7 @@
 ﻿{
   "file_name": "okap_manage",
   "script_name": "ok-ap 管理",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "tasks": [
     ["daily_chain_task", "DailyChainTask"]
   ],
@@ -9,6 +9,7 @@
     ["manage_tab", "ManageTab"]
   ]
 }
+
 
 
 
