@@ -1,4 +1,4 @@
-"""Refill the farming-hut seed warehouse (补充耕作小屋种子).
+﻿"""Refill the farming-hut seed warehouse (补充耕作小屋种子).
 
 Flow (based on ok-ap's own home navigation):
   main HUD --H--> 家园中枢 --耕作小屋--> 耕作小屋 --种子管理--> 种子仓库 --一键添加-->
@@ -17,8 +17,8 @@ class FarmSeedTask(BaseGameTask):
         self.name = "补充耕作小屋种子"
         self.description = "进家园 → 耕作小屋 → 种子管理 → 一键添加，补充种子仓库"
         self.default_config.update({
-            "耕作小屋X": 0.849,
-            "耕作小屋Y": 0.917,
+            "耕作小屋X": 0.637,
+            "耕作小屋Y": 0.912,
             "种子管理X": 0.814,
             "种子管理Y": 0.897,
             "一键添加X": 0.894,
@@ -102,7 +102,7 @@ class FarmSeedTask(BaseGameTask):
             self.log_error("未能进入家园中枢，停止")
             return
 
-        self._click_frac(self._num("耕作小屋X", 0.849), self._num("耕作小屋Y", 0.917))
+        self._click_frac(self._num("耕作小屋X", 0.637), self._num("耕作小屋Y", 0.912))
         self._wait()
         if not self._wait_text(("耕作小屋",), timeout=12):
             self.log_warning("未识别到「耕作小屋」标题，仍尝试继续")
@@ -121,3 +121,4 @@ class FarmSeedTask(BaseGameTask):
         self.send_key("esc", after_sleep=0.6)
         self.send_key("esc", after_sleep=0.6)
         self.log_info("补充耕作小屋种子完成")
+
