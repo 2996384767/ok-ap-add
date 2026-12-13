@@ -57,11 +57,35 @@ class FarmSeedTask(BaseGameTask):
                 return True
         return False
 
+    def _dismiss_leave_home(self):
+        """Close the '是否要离开家园？' confirmation if it is on screen."""
+        try:
+            frame = self.next_frame()
+            if frame is None:
+                return False
+            if not self.ocr(match=["是否要离开家园"], frame=frame):
+                return False
+            for box in self.ocr(frame=frame):
+                if str(getattr(box, "name", "") or "").strip() == "取消":
+                    self.click_box(box, after_sleep=0.5)
+                    self.log_info("已关闭“是否要离开家园”提示")
+                    return True
+            self.send_key("esc", after_sleep=0.5)
+            return True
+        except Exception as exc:
+            self.log_warning(f"处理离开家园弹窗失败：{exc}")
+            return False
+
     def run(self):
-        # Main HUD -> home hub, reusing the same path as HomeDailyTask.
-        self.ui_ensure(page_main)
-        self.send_key("h", after_sleep=1.0)
-        if not self.ui_ensure(page_home, time_out=20):
+        # Main HUD -> home hub. Let ui_ensure use the framework's own path;
+        # pressing H manually can toggle "leave home" and break navigation.
+        if not self.ui_ensure(page_main):
+            self.log_error("未能回到主界面，停止")
+            return
+        if not self.ui_ensure(page_home, time_out=30):
+            if self._dismiss_leave_home():
+                self.ui_ensure(page_home, time_out=15)
+        if not self.ui_ensure(page_home, time_out=5):
             self.log_error("未能进入家园中枢，停止")
             return
 
