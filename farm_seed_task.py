@@ -22,7 +22,7 @@ class FarmSeedTask(BaseGameTask):
             "耕作小屋X": 0.637,
             "耕作小屋Y": 0.912,
             "种子管理X": 0.814,
-            "种子管理Y": 0.897,
+            "种子管理Y": 0.86,
             "一键添加X": 0.894,
             "一键添加Y": 0.920,
             "每步等待(秒)": 1.5,
@@ -135,7 +135,7 @@ class FarmSeedTask(BaseGameTask):
         if not self._check_page(FARM_KEYWORDS, "耕作小屋"):
             return
 
-        self._click_text("种子管理", self._num("种子管理X", 0.814), self._num("种子管理Y", 0.897))
+        self._click_text("种子管理", self._num("种子管理X", 0.814), self._num("种子管理Y", 0.86))
         if not self._check_page(SEED_KEYWORDS, "种子仓库"):
             return
 
@@ -148,5 +148,6 @@ class FarmSeedTask(BaseGameTask):
         self.send_key("esc", after_sleep=0.6)
         self.send_key("esc", after_sleep=0.6)
         self.log_info("补充耕作小屋种子完成")
+
 
 
