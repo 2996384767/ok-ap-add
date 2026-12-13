@@ -8,7 +8,6 @@ config if a click lands slightly off.
 """
 
 from src.core.base_game_task import BaseGameTask
-from src.data.feature_list import FeatureList
 from src.data.page import page_home, page_main
 
 
@@ -77,20 +76,14 @@ class FarmSeedTask(BaseGameTask):
             self.log_warning(f"处理离开家园弹窗失败：{exc}")
             return False
 
-    def _on_home(self, frame=None):
-        frame = frame if frame is not None else self.next_frame()
-        return bool(frame is not None and self.find_one(FeatureList.home_kibo_manage, frame=frame))
-
     def run(self):
-        # Main HUD -> home hub with the manual H key, but never toggle it twice:
-        # if we are already home, skip H; if H opens the "leave home" prompt,
-        # dismiss it with 取消 and continue.
+        # Manual H entry, exactly as before. page_home itself is ok-ap's own
+        # detection (FeatureList.home_kibo_manage); we add no extra check.
         if not self.ui_ensure(page_main):
             self.log_error("未能回到主界面，停止")
             return
-        if not self._on_home():
-            self.send_key("h", after_sleep=1.0)
-            self._dismiss_leave_home()
+        self.send_key("h", after_sleep=1.0)
+        self._dismiss_leave_home()
         if not self.ui_ensure(page_home, time_out=15):
             if self._dismiss_leave_home():
                 self.ui_ensure(page_home, time_out=15)
