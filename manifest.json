@@ -1,11 +1,13 @@
 {
   "file_name": "okap_manage",
   "script_name": "ok-ap 管理",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "tasks": [
     ["daily_chain_task", "DailyChainTask"],
     ["farm_seed_task", "FarmSeedTask"],
-    ["patrol_subroute_task", "PatrolSubrouteRetryTask"]
+    ["patrol_subroute_task", "PatrolSubrouteRetryTask"],
+    ["patrol_segment_task", "PatrolSegmentTask"],
+    ["patrol_retry_errors_task", "PatrolRetryErrorsTask"]
   ],
   "custom_tabs": [
     ["manage_tab", "ManageTab"]
