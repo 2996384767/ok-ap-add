@@ -4,6 +4,12 @@
 - 版本 ZIP：`zips/okap-manage-<version>.zip`（已加入 .gitignore）
 - 版本记录：`CHANGELOG.md`
 
+## 一键打包
+```
+python main.py
+```
+会读取 manifest.json 的版本，生成 `zips/okap-manage-<version>.zip`。
+
 ## 安装
 
 1. ok-ap →「插件」→「从 ZIP 添加」；
@@ -26,3 +32,4 @@
 git log --oneline --decorate
 git tag
 ```
+
