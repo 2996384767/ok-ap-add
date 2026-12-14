@@ -1,8 +1,8 @@
-# ok-ap 管理插件（ok-ap-manage）
+﻿# ok-ap 管理插件（ok-ap-manage）
 
-- 源码仓库：`repo/`（每个版本一个 commit + tag）
-- 版本 ZIP：`zips/okap-manage-<version>.zip`
-- 版本记录：`repo/CHANGELOG.md`
+- 仓库根目录：本目录（.git 已上移）
+- 版本 ZIP：`zips/okap-manage-<version>.zip`（已加入 .gitignore）
+- 版本记录：`CHANGELOG.md`
 
 ## 安装
 
@@ -20,4 +20,9 @@
 
 ## 版本历史
 
-见 `repo/CHANGELOG.md`；`repo` 是 git 仓库，可直接 `git log --oneline` 查看。
+见 `CHANGELOG.md`，或：
+
+```powershell
+git log --oneline --decorate
+git tag
+```
